@@ -1,0 +1,47 @@
+name: Build GlassPi OS (.img) for Raspberry Pi 3 B+
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_custom_kernel:
+        description: "Compilar kernel Linux customizado do codigo-fonte (1 = sim ~25min, 0 = rapido ~8min)"
+        required: false
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "0"
+
+jobs:
+  build-image:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout GlassPi OS
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            debootstrap qemu-user-static binfmt-support \
+            parted dosfstools e2fsprogs xz-utils \
+            build-essential bc bison flex libssl-dev \
+            device-tree-compiler \
+            gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+
+      - name: Build GlassPiOS-rpi3bplus.img
+        env:
+          BUILD_CUSTOM_KERNEL: ${{ inputs.build_custom_kernel || '1' }}
+        run: |
+          chmod +x build/build-img.sh linux-kernel/build-kernel.sh
+          sudo -E ./build/build-img.sh
+
+      - name: Upload flashable .img.xz artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlassPiOS-rpi3bplus-img
+          path: |
+            dist/GlassPiOS-rpi3bplus.img.xz
+            baremetal-kernel/kernel8.img
+          retention-days: 30
