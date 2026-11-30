@@ -3,7 +3,7 @@ CC      := $(CROSS_COMPILE)gcc
 LD      := $(CROSS_COMPILE)ld
 OBJCOPY := $(CROSS_COMPILE)objcopy
 
-CFLAGS  := -Wall -O2 -ffreestanding -nostdinc -nostdlib -nostartfiles -mcpu=cortex-a53
+CFLAGS  := -Wall -O2 -ffreestanding -nostdlib -nostartfiles -mcpu=cortex-a53
 OBJS    := boot.o uart.o mbox.o fb.o kernel.o
 
 all: kernel8.img
