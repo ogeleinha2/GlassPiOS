@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# GlassPi OS - Calibrador de Toque para Mini Tela KeDei 3.5" 18-bit v1.1
+set -euo pipefail
+
+if command -v xinput_calibrator >/dev/null 2>&1; then
+    exec xinput_calibrator --output-type xorg.conf.d
+else
+    echo "Instale o calibrador pela GlassPi Store ou execute: sudo apt install xinput-calibrator"
+fi

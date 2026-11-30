@@ -1,0 +1,37 @@
+# ==============================================================================
+# GlassPi OS - Configuracao Hibrida de Boot (Padrao)
+# Hardware: Raspberry Pi 3 Model B+
+# Telas: KeDei 3.5" 18-bit v1.1 (2017/9/9) HDMI+SPI Touch <-> Monitor HDMI
+# ==============================================================================
+
+# Memoria de GPU equilibrada para VideoCore IV (WebGL + H.264 TikTok sem faltar RAM)
+gpu_mem=128
+disable_overscan=1
+disable_splash=1
+boot_delay=0
+
+# Driver grafico acelerado compativel com hdmi_cvt (KeDei) e EDID (Monitor)
+dtoverlay=vc4-fkms-v3d
+max_framebuffers=2
+
+# HDMI sempre ativo (evita tela preta ao ligar com o acoplador HDMI da KeDei)
+hdmi_force_hotplug=1
+hdmi_drive=2
+
+# Audio (HDMI + P2 3.5mm)
+dtparam=audio=on
+
+# SPI + Driver customizado de toque para KeDei 3.5" 18-bit v1.1 (2017/9/9)
+dtparam=spi=on
+dtoverlay=kedei35-v11
+# Fallback caso queira usar o driver padrao do Linux (descomente se necessario):
+# dtoverlay=ads7846,cs=1,penirq=25,penirq_pull=2,speed=50000,keep_vref_on=0,swapxy=1,pmax=255,xohms=150,xmin=200,xmax=3900,ymin=200,ymax=3900
+
+# Suporte a 32-bit otimizado para 1GB RAM (usa ~25% menos memoria que arm64)
+arm_64bit=0
+kernel=kernel7.img
+
+# Overclock leve e seguro no Pi 3 B+ (melhora fluidez do TikTok e WebGL)
+# Descomente apenas se usar dissipador/ventoinha:
+# over_voltage=2
+# arm_freq=1450

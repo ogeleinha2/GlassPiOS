@@ -1,0 +1,22 @@
+# ==============================================================================
+# GlassPi OS - Perfil Dedicado: Monitor / TV HDMI Externo
+# ==============================================================================
+
+gpu_mem=128
+disable_overscan=1
+disable_splash=1
+boot_delay=0
+
+dtoverlay=vc4-fkms-v3d
+max_framebuffers=2
+
+# Detecta automaticamente a resolucao ideal do monitor via EDID (720p/1080p)
+hdmi_force_hotplug=1
+hdmi_drive=2
+
+dtparam=audio=on
+dtparam=spi=on
+dtoverlay=kedei35-v11
+
+arm_64bit=0
+kernel=kernel7.img

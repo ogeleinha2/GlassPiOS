@@ -1,0 +1,15 @@
+[Unit]
+Description=GlassPi OS Desktop, Store & System API Daemon
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+Environment=DISPLAY=:0
+Environment=GLASSPI_PORT=8765
+ExecStart=/usr/bin/python3 /opt/glasspi/backend/glasspi_daemon.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

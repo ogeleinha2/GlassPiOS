@@ -1,0 +1,11 @@
+[Unit]
+Description=GlassPi OS Auto Display Detector (KeDei 3.5" <-> HDMI Monitor)
+After=systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/glasspi/bin/glasspi-display-mode auto
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

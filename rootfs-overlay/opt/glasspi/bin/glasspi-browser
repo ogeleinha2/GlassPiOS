@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# GlassPi OS - Lancador Otimizado do Chromium para Pi 3 B+ (TikTok + Jogos WebGL)
+set -euo pipefail
+
+[ -f /etc/chromium.d/glasspi-flags ] && source /etc/chromium.d/glasspi-flags
+
+URL="${1:-https://www.google.com}"
+PROFILE="${2:-desktop}"
+
+CHROMIUM_BIN="$(command -v chromium || command -v chromium-browser || echo chromium)"
+EXTRA_ARGS=()
+
+# Modo mobile leve para TikTok na minitela KeDei 3.5" (economiza ~35% de CPU/RAM!)
+if [ "$PROFILE" = "mobile" ]; then
+    EXTRA_ARGS+=(
+        "--user-agent=Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+    )
+fi
+
+if [ "$PROFILE" = "app" ] || [ "$PROFILE" = "app-mobile" ]; then
+    if [ "$PROFILE" = "app-mobile" ]; then
+        EXTRA_ARGS+=(
+            "--user-agent=Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+        )
+    fi
+    # shellcheck disable=SC2086
+    exec "$CHROMIUM_BIN" ${CHROMIUM_FLAGS:-} "${EXTRA_ARGS[@]}" --app="$URL"
+else
+    # shellcheck disable=SC2086
+    exec "$CHROMIUM_BIN" ${CHROMIUM_FLAGS:-} "${EXTRA_ARGS[@]}" "$URL"
+fi

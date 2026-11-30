@@ -1,0 +1,11 @@
+[Unit]
+Description=GlassPi OS LZ4 ZRAM Compressed Swap (1.5GB)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/glasspi/bin/glasspi-zram.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

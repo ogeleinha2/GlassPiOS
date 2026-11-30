@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# GlassPi OS - Inicializacao Ultra-Rapida do Ambiente Grafico
+
+# Desativa descanso de tela (evita escurecer assistindo TikTok ou jogando)
+xset s off &
+xset -dpms &
+xset s noblank &
+
+# Ajusta resolucao automatica (KeDei 3.5" vs Monitor HDMI)
+/opt/glasspi/bin/glasspi-display-mode auto &
+
+# Compositor super leve sem blur pesado de CPU (mantem 60 FPS no VideoCore IV)
+if command -v picom >/dev/null 2>&1; then
+    picom --backend xrender --no-fading-openclose --shadow-radius=8 --shadow-opacity=0.35 -b &
+fi
+
+# Aguarda daemon local do GlassPi OS (porta 8765) ficar online
+for _ in $(seq 1 30); do
+    if curl -sf http://127.0.0.1:8765/api/health >/dev/null 2>&1; then
+        break
+    fi
+    sleep 0.2
+done
+
+# Abre a Area de Trabalho GlassPi OS (Windows 11 Dark Glass + Arcade + Store)
+exec /opt/glasspi/bin/glasspi-browser "http://127.0.0.1:8765/" "app"

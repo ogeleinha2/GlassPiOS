@@ -1,0 +1,57 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Device Tree Overlay for KeDei 3.5" 18-bit v1.1 (2017/9/9) HDMI + SPI Touch
+ * Compiles to: kedei35-v11.dtbo
+ * Copy to: /boot/firmware/overlays/kedei35-v11.dtbo
+ * Enable in config.txt: dtoverlay=kedei35-v11
+ */
+
+/ {
+	compatible = "brcm,bcm2835", "brcm,bcm2837";
+
+	fragment@0 {
+		target = <&spi0>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@1 {
+		target = <&spidev1>;
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@2 {
+		target = <&gpio>;
+		__overlay__ {
+			kedei_touch_pins: kedei_touch_pins {
+				brcm,pins = <25>;
+				brcm,function = <0>; /* GPIO Input */
+				brcm,pull = <2>;     /* Pull-up */
+			};
+		};
+	};
+
+	fragment@3 {
+		target = <&spi0>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			kedei_touch: kedei-v11-touch@1 {
+				compatible = "kedei,lcd35-v11-touch";
+				reg = <1>; /* SPI0 CE1 (GPIO7) */
+				pinctrl-names = "default";
+				pinctrl-0 = <&kedei_touch_pins>;
+				spi-max-frequency = <1000000>;
+				interrupt-parent = <&gpio>;
+				interrupts = <25 2>; /* GPIO25, falling edge */
+				pendown-gpios = <&gpio 25 1>; /* Active low */
+			};
+		};
+	};
+};

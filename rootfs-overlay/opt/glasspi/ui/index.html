@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GlassPi OS — Raspberry Pi 3 B+</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="os-root" class="os-root">
+    <!-- Fundo Wallpaper Dark Glass leve (CSS puro, zero imagem pesada) -->
+    <div class="wallpaper">
+      <div class="bloom bloom-1"></div>
+      <div class="bloom bloom-2"></div>
+      <div class="bloom bloom-3"></div>
+    </div>
+
+    <!-- Área de Trabalho -->
+    <main class="desktop" id="desktop">
+      <!-- Ícones da Área de Trabalho -->
+      <section class="desktop-icons" id="desktop-icons" aria-label="Aplicativos">
+        <button class="desk-icon" data-action="launch-browser">
+          <span class="icon-badge blue">🌐</span>
+          <span>Chromium</span>
+        </button>
+        <button class="desk-icon" data-action="launch-tiktok">
+          <span class="icon-badge pink">🎵</span>
+          <span>TikTok</span>
+        </button>
+        <button class="desk-icon" data-action="open-window" data-win="arcade">
+          <span class="icon-badge purple">🕹️</span>
+          <span>Arcade</span>
+        </button>
+        <button class="desk-icon" data-action="open-window" data-win="store">
+          <span class="icon-badge cyan">🛍️</span>
+          <span>GlassPi Store</span>
+        </button>
+        <button class="desk-icon" data-action="launch-poki">
+          <span class="icon-badge emerald">🚀</span>
+          <span>Jogos Web</span>
+        </button>
+        <button class="desk-icon" data-action="open-window" data-win="settings">
+          <span class="icon-badge slate">🖥️</span>
+          <span>Tela 3.5" / HDMI</span>
+        </button>
+        <button class="desk-icon" data-action="launch-app" data-exec="pcmanfm">
+          <span class="icon-badge amber">📁</span>
+          <span>Arquivos</span>
+        </button>
+        <button class="desk-icon" data-action="launch-app" data-exec="lxterminal">
+          <span class="icon-badge dark">💻</span>
+          <span>Terminal</span>
+        </button>
+      </section>
+
+      <!-- Widget Arcade fixo na Área de Trabalho -->
+      <aside class="desktop-arcade-widget glass-panel" id="desktop-arcade-widget">
+        <div class="widget-header">
+          <div class="widget-title">
+            <span>🕹️</span>
+            <div>
+              <strong>GlassPi Arcade</strong>
+              <small>6 jogos offline + RetroArch + Web</small>
+            </div>
+          </div>
+          <button class="btn-chip" data-action="open-window" data-win="arcade">Abrir tudo</button>
+        </div>
+        <div class="widget-games-grid">
+          <button class="mini-game-card" data-play="snake"><span>🐍</span><b>Neon Snake</b></button>
+          <button class="mini-game-card" data-play="tetris"><span>🧱</span><b>Glass Tetris</b></button>
+          <button class="mini-game-card" data-play="invaders"><span>👾</span><b>Invaders</b></button>
+          <button class="mini-game-card" data-play="breakout"><span>⚡</span><b>Breakout</b></button>
+          <button class="mini-game-card" data-play="pong"><span>🏓</span><b>Retro Pong</b></button>
+          <button class="mini-game-card" data-play="flappy"><span>🐦</span><b>Flappy Pi</b></button>
+        </div>
+        <div class="widget-footer">
+          <button class="btn-soft" data-action="launch-retroarch">🎮 RetroArch</button>
+          <button class="btn-soft" data-action="launch-poki">🌐 Poki / WebGL</button>
+        </div>
+      </aside>
+
+      <!-- ===================== JANELA: GLASSPI ARCADE ===================== -->
+      <section class="window glass-window hidden" id="win-arcade" data-win="arcade">
+        <header class="win-titlebar">
+          <div class="win-title"><span>🕹️</span> GlassPi Arcade Hub</div>
+          <div class="win-controls">
+            <button class="win-btn" data-close="arcade" title="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="win-body arcade-body">
+          <nav class="tab-bar">
+            <button class="tab-btn active" data-arcade-tab="offline">Jogos Offline (6)</button>
+            <button class="tab-btn" data-arcade-tab="retro">Emuladores (RetroArch)</button>
+            <button class="tab-btn" data-arcade-tab="web">Jogos de Navegador</button>
+          </nav>
+
+          <!-- Aba Offline -->
+          <div class="arcade-pane active" id="arcade-pane-offline">
+            <div class="arcade-selector" id="arcade-selector"></div>
+            <div class="arcade-stage hidden" id="arcade-stage">
+              <div class="stage-topbar">
+                <button class="btn-soft" id="arcade-back-btn">← Jogos</button>
+                <div class="stage-meta">
+                  <strong id="stage-game-name">Jogo</strong>
+                  <span id="stage-score">Pontos: 0</span>
+                  <span id="stage-best">Recorde: 0</span>
+                </div>
+                <button class="btn-primary btn-sm" id="arcade-restart-btn">↻ Reiniciar</button>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="arcade-canvas" width="420" height="300"></canvas>
+              </div>
+              <!-- Controles Touch para a Mini Tela KeDei 3.5" -->
+              <div class="touch-pad" id="arcade-touch-pad">
+                <div class="dpad">
+                  <button class="tbtn up" data-key="ArrowUp">▲</button>
+                  <button class="tbtn left" data-key="ArrowLeft">◀</button>
+                  <button class="tbtn down" data-key="ArrowDown">▼</button>
+                  <button class="tbtn right" data-key="ArrowRight">▶</button>
+                </div>
+                <div class="action-pad">
+                  <button class="tbtn action" data-key="Space">A / PULO / TIRO</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aba RetroArch -->
+          <div class="arcade-pane" id="arcade-pane-retro">
+            <div class="retro-banner glass-card">
+              <div>
+                <h3>🎮 RetroArch (NES, SNES, GBA, Mega Drive, MAME)</h3>
+                <p>Coloque suas ROMs em <code>/home/pi/ROMs</code> ou em um pendrive USB para aparecerem aqui automaticamente.</p>
+              </div>
+              <button class="btn-primary" data-action="launch-retroarch">Abrir RetroArch</button>
+            </div>
+            <div class="roms-list" id="roms-list"></div>
+          </div>
+
+          <!-- Aba Jogos Web -->
+          <div class="arcade-pane" id="arcade-pane-web">
+            <div class="web-games-grid" id="web-games-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== JANELA: GLASSPI STORE ===================== -->
+      <section class="window glass-window hidden" id="win-store" data-win="store">
+        <header class="win-titlebar">
+          <div class="win-title"><span>🛍️</span> GlassPi Store — Apps & WebApps</div>
+          <div class="win-controls">
+            <button class="win-btn" data-close="store" title="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="win-body store-layout">
+          <aside class="store-sidebar">
+            <button class="store-cat active" data-cat="Todos">✨ Destaque</button>
+            <button class="store-cat" data-cat="Redes & Vídeo">🎵 Redes & Vídeo</button>
+            <button class="store-cat" data-cat="Jogos Web">🚀 Jogos Web</button>
+            <button class="store-cat" data-cat="Emuladores">🎮 Emuladores</button>
+            <button class="store-cat" data-cat="Jogos Linux">🐧 Jogos Linux</button>
+            <button class="store-cat" data-cat="Ferramentas">⚡ Ferramentas</button>
+            <button class="store-cat" data-cat="Sistema">⚙️ Sistema</button>
+            <button class="store-cat" data-cat="Instalados">✅ Instalados</button>
+          </aside>
+          <div class="store-main">
+            <div class="store-search-row">
+              <input type="search" id="store-search" placeholder="Buscar apps, jogos ou pacotes APT (ex: firefox, vlc, doom)..." />
+              <button class="btn-primary btn-sm" id="store-apt-search-btn">Buscar APT</button>
+            </div>
+            <div class="store-hero glass-card">
+              <div>
+                <span class="pill">Otimizado para Pi 3 B+</span>
+                <h2>TikTok, Chromium WebGL & Arcade em 1 clique</h2>
+                <p>Instale aplicativos Linux reais via APT ou WebApps que ocupam 0 MB no cartão SD.</p>
+              </div>
+              <button class="btn-primary" data-action="launch-tiktok">Abrir TikTok</button>
+            </div>
+            <div class="store-grid" id="store-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== JANELA: CONFIGURAÇÕES & TELA 3.5" ===================== -->
+      <section class="window glass-window hidden" id="win-settings" data-win="settings">
+        <header class="win-titlebar">
+          <div class="win-title"><span>🖥️</span> Sistema & Display (KeDei 3.5" ↔ HDMI)</div>
+          <div class="win-controls">
+            <button class="win-btn" data-close="settings" title="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="win-body settings-body">
+          <div class="settings-grid">
+            <div class="glass-card">
+              <h3>🖥️ Modo de Vídeo (KeDei 3.5" v1.1 ↔ Monitor)</h3>
+              <p class="muted">A KeDei 3.5" 18-bit v1.1 (2017/9/9) usa o acoplador HDMI para vídeo 60 FPS + GPIO SPI para toque.</p>
+              <div class="display-buttons">
+                <button class="btn-soft" data-display="auto">✨ Automático (EDID)</button>
+                <button class="btn-soft" data-display="kedei-720">📱 KeDei 3.5" (720×480 Rec.)</button>
+                <button class="btn-soft" data-display="kedei-480">📱 KeDei 3.5" (480×320 Nativo)</button>
+                <button class="btn-soft" data-display="monitor-720p">🖥️ Monitor HDMI (1280×720)</button>
+                <button class="btn-soft" data-display="monitor-1080p">🖥️ Monitor HDMI (1920×1080)</button>
+              </div>
+              <div class="display-actions">
+                <button class="btn-primary btn-sm" id="toggle-compact-preview">🔍 Simular Tamanho 3.5"</button>
+                <button class="btn-soft btn-sm" data-action="launch-app" data-exec="/opt/glasspi/bin/glasspi-calibrate-touch">🎯 Calibrar Toque</button>
+                <button class="btn-soft btn-sm" data-action="launch-app" data-exec="matchbox-keyboard">⌨️ Teclado Touch</button>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <h3>⚡ Telemetria Raspberry Pi 3 B+</h3>
+              <div class="stat-bars" id="settings-stats">
+                <div class="stat-item"><span>RAM Física</span><strong id="st-ram">-- / 1024 MB</strong></div>
+                <div class="stat-item"><span>ZRAM LZ4 (Swap)</span><strong id="st-zram">-- / 1536 MB</strong></div>
+                <div class="stat-item"><span>Temperatura CPU</span><strong id="st-temp">-- °C</strong></div>
+                <div class="stat-item"><span>Carga CPU</span><strong id="st-load">--</strong></div>
+                <div class="stat-item"><span>Tela Ativa</span><strong id="st-disp">--</strong></div>
+              </div>
+            </div>
+
+            <div class="glass-card span-2">
+              <h3>🧠 Arquitetura do Kernel & Otimização</h3>
+              <ul class="kernel-list">
+                <li><b>Kernel Linux GlassPi (BCM2837):</b> Compilado sob medida em 32-bit `armhf` (economiza ~25% RAM no Pi 3 B+) com ZRAM LZ4 de 1,5 GB, VC4 GPU e driver C próprio `kedei_v11_touch.ko` + overlay `kedei35-v11.dtbo`.</li>
+                <li><b>Bônus Bare-Metal ARM64:</b> Incluído na pasta `baremetal-kernel/` — kernel 100% do zero em Assembly ARM64 + C com driver HDMI Framebuffer + UART sem Linux!</li>
+                <li><b>Chromium Tunado:</b> Aceleração EGL/WebGL/WebGL2, decodificação de vídeo H.264 para TikTok e modo Mobile leve na tela de 3.5".</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== MENU INICIAR (WINDOWS 11 DARK GLASS) ===================== -->
+    <div class="start-menu glass-panel hidden" id="start-menu">
+      <div class="start-search">
+        <input type="text" id="start-search-input" placeholder="Pesquisar apps, jogos ou web..." />
+      </div>
+      <div class="start-section-title">Fixados</div>
+      <div class="start-pinned" id="start-pinned"></div>
+      <div class="start-footer">
+        <div class="user-badge">
+          <span class="avatar">🍓</span>
+          <div><strong>Raspberry Pi 3 B+</strong><small>GlassPi OS 1.0</small></div>
+        </div>
+        <div class="power-btns">
+          <button class="btn-icon" data-power="reboot" title="Reiniciar">🔄</button>
+          <button class="btn-icon danger" data-power="poweroff" title="Desligar">⏻</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAINEL RÁPIDO (QUICK SETTINGS) ===================== -->
+    <div class="quick-panel glass-panel hidden" id="quick-panel">
+      <div class="quick-grid">
+        <button class="quick-tile active" data-display="kedei-720"><span>📱</span><b>KeDei 3.5"</b></button>
+        <button class="quick-tile" data-display="monitor-720p"><span>🖥️</span><b>Monitor HD</b></button>
+        <button class="quick-tile" data-action="launch-app" data-exec="matchbox-keyboard"><span>⌨️</span><b>Teclado</b></button>
+        <button class="quick-tile" id="quick-preview-35"><span>🔍</span><b>Modo 3.5"</b></button>
+      </div>
+      <div class="quick-telemetry">
+        <span>RAM: <b id="qt-ram">--</b></span>
+        <span>CPU: <b id="qt-temp">--</b></span>
+      </div>
+    </div>
+
+    <!-- Toast de Notificações -->
+    <div class="toast hidden" id="toast"></div>
+
+    <!-- ===================== BARRA DE TAREFAS ESTILO WINDOWS 11 GLASS ===================== -->
+    <footer class="taskbar glass-bar">
+      <div class="taskbar-left">
+        <span class="ram-pill" id="tb-ram" title="Uso de RAM">RAM --</span>
+      </div>
+      <div class="taskbar-center">
+        <button class="tb-btn start-btn" id="btn-start" title="Menu Iniciar">
+          <span class="glass-logo"></span>
+        </button>
+        <button class="tb-btn" data-action="launch-browser" title="Chromium">🌐</button>
+        <button class="tb-btn" data-action="launch-tiktok" title="TikTok">🎵</button>
+        <button class="tb-btn" data-action="open-window" data-win="arcade" title="GlassPi Arcade">🕹️</button>
+        <button class="tb-btn" data-action="open-window" data-win="store" title="GlassPi Store">🛍️</button>
+        <button class="tb-btn" data-action="open-window" data-win="settings" title="Tela 3.5&quot; / Sistema">🖥️</button>
+      </div>
+      <div class="taskbar-right">
+        <button class="tb-tray" id="btn-quick" title="Configurações Rápidas">
+          <span id="tb-disp-icon">📱</span>
+          <span id="tb-clock">00:00</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="arcade.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

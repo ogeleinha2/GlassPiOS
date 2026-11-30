@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <resistance>
+    <strength>10</strength>
+    <screen_edge_strength>15</screen_edge_strength>
+  </resistance>
+  <focus>
+    <focusNew>yes</focusNew>
+    <followMouse>no</followMouse>
+  </focus>
+  <placement>
+    <policy>Smart</policy>
+    <center>yes</center>
+  </placement>
+  <theme>
+    <name>Nightmare</name>
+    <titleLayout>LIMC</titleLayout>
+    <keepBorder>no</keepBorder>
+    <animateIconify>no</animateIconify>
+  </theme>
+  <desktops>
+    <number>1</number>
+    <firstdesk>1</firstdesk>
+  </desktops>
+  <keyboard>
+    <!-- Atalho rapido: Ctrl+Alt+D alterna entre KeDei 3.5" e Monitor HDMI -->
+    <keybind key="C-A-d">
+      <action name="Execute">
+        <command>/opt/glasspi/bin/glasspi-display-mode auto</command>
+      </action>
+    </keybind>
+    <keybind key="A-F4">
+      <action name="Close"/>
+    </keybind>
+    <keybind key="A-Tab">
+      <action name="NextWindow"/>
+    </keybind>
+  </keyboard>
+  <applications>
+    <!-- GlassPi Desktop Shell sempre em tela cheia no fundo como Area de Trabalho -->
+    <application title="GlassPi OS*">
+      <decor>no</decor>
+      <maximized>true</maximized>
+      <layer>below</layer>
+      <skip_pager>yes</skip_pager>
+      <skip_taskbar>yes</skip_taskbar>
+      <desktop>all</desktop>
+    </application>
+    <!-- Jogos e WebApps abrem maximizados e limpos (perfeito na tela de 3.5") -->
+    <application class="Chromium*">
+      <maximized>true</maximized>
+    </application>
+    <application class="retroarch">
+      <fullscreen>yes</fullscreen>
+    </application>
+  </applications>
+</openbox_config>

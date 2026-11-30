@@ -1,0 +1,24 @@
+# GlassPi OS - Flags de Ultra-Performance do Chromium no Raspberry Pi 3 B+ (1GB RAM)
+# Habilita GPU VideoCore IV, WebGL/WebGL2, decodificacao H.264 para TikTok e economia de RAM
+
+export CHROMIUM_FLAGS="$CHROMIUM_FLAGS \
+  --ignore-gpu-blocklist \
+  --enable-gpu-rasterization \
+  --enable-zero-copy \
+  --enable-webgl \
+  --enable-webgl2 \
+  --use-gl=egl \
+  --enable-features=VaapiVideoDecoder,CanvasOopRasterization,OverlayScrollbar \
+  --disable-features=UseChromeOSDirectVideoDecoder,MediaRouter,OptimizationHints \
+  --disable-background-networking \
+  --disable-sync \
+  --disable-extensions-file-access-check \
+  --disable-component-update \
+  --process-per-site \
+  --renderer-process-limit=3 \
+  --js-flags=--max-old-space-size=384 \
+  --disk-cache-size=67108864 \
+  --media-cache-size=67108864 \
+  --autoplay-policy=no-user-gesture-required \
+  --no-first-run \
+  --no-default-browser-check"

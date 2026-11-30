@@ -1,0 +1,28 @@
+# ==============================================================================
+# GlassPi OS - Perfil Dedicado: Mini Tela KeDei 3.5" 18-bit v1.1 (2017/9/9)
+# Conexao: Acoplador HDMI + GPIO SPI Touch
+# ==============================================================================
+
+gpu_mem=128
+disable_overscan=1
+disable_splash=1
+boot_delay=0
+
+dtoverlay=vc4-fkms-v3d
+max_framebuffers=2
+
+# Resolucao escalada 3:2 (720x480) — nitida na KeDei 3.5" e permite abrir
+# TikTok, GlassPi Store e jogos sem cortar botoes!
+# Para resolucao nativa 480x320, troque para: hdmi_cvt=480 320 60 6 0 0 0
+hdmi_force_hotplug=1
+hdmi_group=2
+hdmi_mode=87
+hdmi_cvt=720 480 60 6 0 0 0
+hdmi_drive=2
+
+dtparam=audio=on
+dtparam=spi=on
+dtoverlay=kedei35-v11
+
+arm_64bit=0
+kernel=kernel7.img

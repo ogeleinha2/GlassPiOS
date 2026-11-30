@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# GlassPi OS - Gerenciador Inteligente de Tela (KeDei 3.5" 18-bit v1.1 <-> Monitor HDMI)
+# Uso:
+#   glasspi-display-mode auto          (detecta automaticamente via EDID/HDMI)
+#   glasspi-display-mode kedei-720     (KeDei 3.5" em 720x480 escalado - recomendado)
+#   glasspi-display-mode kedei-480     (KeDei 3.5" em 480x320 nativo)
+#   glasspi-display-mode monitor-720p  (Monitor HDMI 1280x720 - mais leve para WebGL)
+#   glasspi-display-mode monitor-1080p (Monitor HDMI 1920x1080 Full HD)
+#   glasspi-display-mode status        (imprime JSON com estado atual)
+set -euo pipefail
+
+BOOT_DIR="/boot/firmware"
+[ -d /boot/firmware ] || BOOT_DIR="/boot"
+STATE_FILE="/run/glasspi-display-mode"
+MODE="${1:-auto}"
+export DISPLAY="${DISPLAY:-:0}"
+
+detect_display() {
+    local edid_bytes=0
+    for f in /sys/class/drm/card*-HDMI-A-1/edid; do
+        if [ -r "$f" ]; then
+            edid_bytes=$(wc -c < "$f" 2>/dev/null || echo 0)
+            break
+        fi
+    done
+
+    # Monitores HDMI padrao retornam EDID valido >= 128 bytes com resolucoes HD/FullHD.
+    # A minitela KeDei 3.5" v1.1 frequentemente nao envia EDID ou envia apenas 480x320/720x480.
+    if [ "$edid_bytes" -ge 128 ] && command -v xrandr >/dev/null 2>&1; then
+        if xrandr 2>/dev/null | grep -Eq "1920x1080|1366x768|1280x720"; then
+            echo "monitor-720p"
+            return
+        fi
+    fi
+    echo "kedei-720"
+}
+
+apply_xrandr_mode() {
+    local w="$1" h="$2" name="$3"
+    command -v xrandr >/dev/null 2>&1 || return 0
+    local out
+    out="$(xrandr 2>/dev/null | awk '/ connected/{print $1; exit}')"
+    [ -n "$out" ] || return 0
+
+    if xrandr 2>/dev/null | grep -q " ${w}x${h} "; then
+        xrandr --output "$out" --mode "${w}x${h}" 2>/dev/null || true
+    elif command -v cvt >/dev/null 2>&1; then
+        local modeline
+        modeline="$(cvt "$w" "$h" 60 | sed -n 's/Modeline //p')"
+        local mname
+        mname="$(echo "$modeline" | awk '{print $1}' | tr -d '"')"
+        # shellcheck disable=SC2086
+        xrandr --newmode $modeline 2>/dev/null || true
+        xrandr --addmode "$out" "$mname" 2>/dev/null || true
+        xrandr --output "$out" --mode "$mname" 2>/dev/null || true
+    fi
+    echo "$name" > "$STATE_FILE" 2>/dev/null || true
+}
+
+case "$MODE" in
+    status)
+        cur="$(cat "$STATE_FILE" 2>/dev/null || echo "kedei-720")"
+        res="720x480"
+        if command -v xrandr >/dev/null 2>&1; then
+            res="$(xrandr 2>/dev/null | awk '/\*/{print $1; exit}' || echo "720x480")"
+        fi
+        printf '{"mode":"%s","resolution":"%s"}\n' "$cur" "${res:-720x480}"
+        ;;
+    auto)
+        detected="$(detect_display)"
+        exec "$0" "$detected"
+        ;;
+    kedei-720)
+        [ -f "${BOOT_DIR}/config-kedei35.txt" ] && cp "${BOOT_DIR}/config-kedei35.txt" "${BOOT_DIR}/config.txt" 2>/dev/null || true
+        apply_xrandr_mode 720 480 "kedei-720"
+        ;;
+    kedei-480)
+        if [ -f "${BOOT_DIR}/config-kedei35.txt" ]; then
+            sed 's/hdmi_cvt=720 480/hdmi_cvt=480 320/' "${BOOT_DIR}/config-kedei35.txt" > "${BOOT_DIR}/config.txt" 2>/dev/null || true
+        fi
+        apply_xrandr_mode 480 320 "kedei-480"
+        ;;
+    monitor-720p)
+        [ -f "${BOOT_DIR}/config-monitor.txt" ] && cp "${BOOT_DIR}/config-monitor.txt" "${BOOT_DIR}/config.txt" 2>/dev/null || true
+        apply_xrandr_mode 1280 720 "monitor-720p"
+        ;;
+    monitor-1080p)
+        [ -f "${BOOT_DIR}/config-monitor.txt" ] && cp "${BOOT_DIR}/config-monitor.txt" "${BOOT_DIR}/config.txt" 2>/dev/null || true
+        apply_xrandr_mode 1920 1080 "monitor-1080p"
+        ;;
+    *)
+        echo "Uso: $0 {auto|kedei-720|kedei-480|monitor-720p|monitor-1080p|status}" >&2
+        exit 1
+        ;;
+esac

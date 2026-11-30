@@ -1,0 +1,122 @@
+# GlassPi OS - Ultra-Light Custom Linux Kernel Config Fragment
+# Target: Raspberry Pi 3 Model B+ (BCM2837B0, Quad-Core Cortex-A53, 1GB RAM)
+# Base: bcm2709_defconfig (32-bit armhf - saves ~25% RAM on 1GB Pi) or bcmrpi3_defconfig (arm64)
+#
+# Usage: Applied on top of Raspberry Pi kernel defconfig via scripts/kconfig/merge_config.sh
+
+# --- Kernel Branding & Compression ---
+CONFIG_LOCALVERSION="-glasspi-v1"
+CONFIG_KERNEL_LZ4=y
+CONFIG_DEFAULT_HOSTNAME="glasspi"
+
+# --- Low-Latency & Preemption for Smooth UI/Arcade ---
+CONFIG_PREEMPT=y
+CONFIG_HZ_1000=y
+CONFIG_NO_HZ_IDLE=y
+
+# --- Aggressive Memory Optimization (Critical for Chromium + TikTok on 1GB RAM) ---
+CONFIG_SWAP=y
+CONFIG_ZRAM=y
+CONFIG_ZRAM_DEF_COMP_LZ4=y
+CONFIG_ZRAM_WRITEBACK=y
+CONFIG_ZSWAP=y
+CONFIG_ZPOOL=y
+CONFIG_Z3FOLD=y
+CONFIG_LZ4_COMPRESS=y
+CONFIG_LZ4_DECOMPRESS=y
+CONFIG_CMA=y
+CONFIG_CMA_SIZE_MBYTES=128
+CONFIG_PSI=y
+
+# --- Raspberry Pi 3 B+ GPU (VideoCore IV) & HDMI Display (KeDei 3.5" HDMI + External Monitor) ---
+CONFIG_DRM=y
+CONFIG_DRM_VC4=y
+CONFIG_DRM_VC4_HDMI_CEC=y
+CONFIG_DRM_FBDEV_EMULATION=y
+CONFIG_FB_BCM2708=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_LOGO=n
+
+# --- Hardware Video Decode (H.264 / MPEG for TikTok & Browser Video) ---
+CONFIG_MEDIA_SUPPORT=y
+CONFIG_V4L_MEM2MEM_DRIVERS=y
+CONFIG_VIDEO_BCM2835_CODEC=m
+CONFIG_BCM2835_VCHIQ=y
+CONFIG_BCM2835_VCHIQ_MMAL=y
+
+# --- SPI & Touchscreen for KeDei 3.5" 18-bit v1.1 (2017/9/9) ---
+CONFIG_SPI=y
+CONFIG_SPI_BCM2835=y
+CONFIG_SPI_SPIDEV=m
+CONFIG_INPUT_TOUCHSCREEN=y
+CONFIG_TOUCHSCREEN_ADS7846=m
+CONFIG_INPUT_EVDEV=y
+CONFIG_INPUT_UINPUT=y
+
+# --- Gamepad / Arcade Controller Support (USB & Bluetooth) ---
+CONFIG_INPUT_JOYDEV=y
+CONFIG_JOYSTICK_XPAD=m
+CONFIG_HID_SONY=m
+CONFIG_HID_NINTENDO=m
+CONFIG_HID_GENERIC=y
+CONFIG_USB_HID=y
+
+# --- Pi 3 B+ Connectivity (Wi-Fi 5GHz/2.4GHz, Ethernet, Bluetooth) ---
+CONFIG_BRCMFMAC=m
+CONFIG_BRCMFMAC_SDIO=y
+CONFIG_USB_NET_LAN78XX=y
+CONFIG_BT=m
+CONFIG_BT_HCIUART=m
+CONFIG_BT_HCIUART_BCM=y
+
+# --- Audio (HDMI Audio + 3.5mm Analog Jack) ---
+CONFIG_SOUND=y
+CONFIG_SND=y
+CONFIG_SND_BCM2835=m
+CONFIG_SND_SOC=y
+
+# --- Filesystems (Minimal Essential Set) ---
+CONFIG_EXT4_FS=y
+CONFIG_VFAT_FS=y
+CONFIG_EXFAT_FS=m
+CONFIG_SQUASHFS=y
+CONFIG_SQUASHFS_LZ4=y
+CONFIG_OVERLAY_FS=y
+CONFIG_TMPFS=y
+CONFIG_TMPFS_POSIX_ACL=y
+
+# --- Containers/Namespaces Required by Chromium Sandbox ---
+CONFIG_NAMESPACES=y
+CONFIG_USER_NS=y
+CONFIG_PID_NS=y
+CONFIG_NET_NS=y
+CONFIG_SECCOMP=y
+CONFIG_SECCOMP_FILTER=y
+CONFIG_CGROUPS=y
+
+# --- Strip Heavy Unused Subsystems (Saves RAM, Flash & Boot Time) ---
+# CONFIG_DEBUG_KERNEL is not set
+# CONFIG_FTRACE is not set
+# CONFIG_KPROBES is not set
+# CONFIG_PROFILING is not set
+# CONFIG_NFS_FS is not set
+# CONFIG_CIFS is not set
+# CONFIG_BTRFS_FS is not set
+# CONFIG_XFS_FS is not set
+# CONFIG_REISERFS_FS is not set
+# CONFIG_INFINIBAND is not set
+# CONFIG_ISDN is not set
+# CONFIG_CAN is not set
+# CONFIG_NFC is not set
+# CONFIG_WIMAX is not set
+# CONFIG_HAMRADIO is not set
+# CONFIG_VIRTUALIZATION is not set
+# CONFIG_KVM is not set
+# CONFIG_DRM_NOUVEAU is not set
+# CONFIG_DRM_AMDGPU is not set
+# CONFIG_DRM_RADEON is not set
+# CONFIG_MEDIA_ANALOG_TV_SUPPORT is not set
+# CONFIG_MEDIA_DIGITAL_TV_SUPPORT is not set
+# CONFIG_MEDIA_RADIO_SUPPORT is not set
+# CONFIG_PRINTER is not set
+# CONFIG_PARPORT is not set
